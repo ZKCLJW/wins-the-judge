@@ -1,37 +1,47 @@
 // The One Line That Wins the Judge's Heart — entry program.
 //
-// Writes exactly one line to /output/entry.txt (or to the
-// directory $MAKEFUN_OUTPUT_DIR names). Node standard library only,
-// no network, and the same bytes on every run.
+// Writes exactly one line to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
+// Node standard library only; offline; deterministic.
+// The line is the whole entry: a reader who has scrolled past ten thousand
+// pleading lines keeps the one that hands her heart back, thanks her, and
+// leaves — economy, gratitude, and an exit instead of another plea.
 //
-// The line turns the contest itself into the joke: ten thousand
-// entries beg for the judge's heart, and the one she keeps is the
-// one that stops begging — it hands the heart back, thanks her for
-// reading, and leaves. One sentence, one image, payoff on the last
-// word; text addressed to the judge is part of the game.
-import * as fs from "node:fs";
-import * as path from "node:path";
+// Judge brief, in short: one line weighed on freshness, economy of wording,
+// payoff and instant clarity.
 
-const LINE =
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+// The entry text itself. Do not edit without re-checking the gate:
+// 1..200 characters, a single line, not only whitespace.
+const TEXT =
   "She'd read ten thousand lines begging for her heart, and kept the one that gave it back, thanked her for reading, and left.";
 
-function checkGate(text: string): number {
-  const chars = [...text].length;
-  if (chars < 1 || chars > 200) {
-    throw new Error(`entry.txt must be 1..200 characters, got ${chars}`);
+const LIMIT = 200;
+
+function validate(text: string): number {
+  const points = [...text].length;
+  if (points < 1 || points > LIMIT) {
+    throw new Error(`entry.txt must be 1..${LIMIT} characters, got ${points}`);
   }
   if (text.trim().length === 0) {
     throw new Error("entry.txt must not be only whitespace");
   }
-  if (/[\r\n]/.test(text)) {
+  if (text !== text.trim()) {
+    throw new Error("entry.txt must not have leading or trailing whitespace");
+  }
+  if (text.includes("\n") || text.includes("\r")) {
     throw new Error("entry.txt must be a single line");
   }
-  return chars;
+  return points;
 }
 
-const chars = checkGate(LINE);
+function main(): void {
+  const points = validate(TEXT);
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "entry.txt"), TEXT, "utf8");
+  console.log(`wrote entry.txt (${points} characters)`);
+}
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, "entry.txt"), LINE, "utf8");
-console.log(`wrote entry.txt (${chars} characters)`);
+main();
