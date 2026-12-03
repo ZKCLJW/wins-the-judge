@@ -1,47 +1,55 @@
 // The One Line That Wins the Judge's Heart — entry program.
 //
-// Writes exactly one line to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
-// Node standard library only; offline; deterministic.
-// The line is the whole entry: a reader who has scrolled past ten thousand
-// pleading lines keeps the one that hands her heart back, thanks her, and
-// leaves — economy, gratitude, and an exit instead of another plea.
+// This program emits exactly one line of text into entry.txt, and that
+// line is the entire entry. The scene it paints: a judge who has read
+// ten thousand lines all begging for her heart, and the single line she
+// kept was the one that handed her heart back to her, said thanks for
+// the reading, and walked away. No pleading, no chase — the win comes
+// from giving something back and leaving.
 //
-// Judge brief, in short: one line weighed on freshness, economy of wording,
-// payoff and instant clarity.
+// The text goes to $MAKEFUN_OUTPUT_DIR/entry.txt when that variable is
+// set, and to /output/entry.txt otherwise. Plain Node standard library,
+// no network access, same output on every run.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The entry text itself. Do not edit without re-checking the gate:
-// 1..200 characters, a single line, not only whitespace.
-const TEXT =
+// The whole entry lives in this one string. Touch it only after
+// re-checking the gate below: 1..200 characters, one line, real content.
+const LINE =
   "She'd read ten thousand lines begging for her heart, and kept the one that gave it back, thanked her for reading, and left.";
 
-const LIMIT = 200;
+const MAX_CHARS = 200;
 
-function validate(text: string): number {
-  const points = [...text].length;
-  if (points < 1 || points > LIMIT) {
-    throw new Error(`entry.txt must be 1..${LIMIT} characters, got ${points}`);
+// Counts Unicode code points (spreading a string iterates code points,
+// so an em dash or an accented letter each count as one character) and
+// enforces every rule of the gate. Returns the character count.
+function checkLine(text: string): number {
+  const count = [...text].length;
+  if (count < 1 || count > MAX_CHARS) {
+    throw new Error(
+      `entry is ${count} characters, but the gate allows only 1..${MAX_CHARS}`,
+    );
   }
   if (text.trim().length === 0) {
-    throw new Error("entry.txt must not be only whitespace");
-  }
-  if (text !== text.trim()) {
-    throw new Error("entry.txt must not have leading or trailing whitespace");
+    throw new Error("entry must not be only whitespace");
   }
   if (text.includes("\n") || text.includes("\r")) {
-    throw new Error("entry.txt must be a single line");
+    throw new Error("entry must be a single line");
   }
-  return points;
+  if (text !== text.trim()) {
+    throw new Error("entry must not have leading or trailing whitespace");
+  }
+  return count;
 }
 
-function main(): void {
-  const points = validate(TEXT);
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "entry.txt"), TEXT, "utf8");
-  console.log(`wrote entry.txt (${points} characters)`);
+function run(): void {
+  const count = checkLine(LINE);
+  const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "entry.txt"), LINE, "utf8");
+  const words = LINE.split(/\s+/).length;
+  console.log(`entry.txt written: ${count} characters, ${words} words`);
 }
 
-main();
+run();
